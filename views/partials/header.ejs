@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> · JobTrail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">Job<span>Trail</span></a>
+    <nav>
+      <a href="/" class="<%= currentPath === '/' ? 'active' : '' %>">Dashboard</a>
+      <a href="/jobs" class="<%= currentPath.startsWith('/jobs') ? 'active' : '' %>">Find jobs</a>
+      <a href="/applications" class="<%= currentPath.startsWith('/applications') && currentPath !== '/applications/new' ? 'active' : '' %>">My tracker</a>
+      <a href="/applications/new" class="btn btn-small <%= currentPath === '/applications/new' ? 'active' : '' %>">+ Add</a>
+    </nav>
+  </header>
+  <main class="container">
+    <% if (flash) { %>
+      <div class="flash" role="status"><%= flash %></div>
+    <% } %>

@@ -1,0 +1,20 @@
+{
+  "name": "jobtrail",
+  "version": "1.0.0",
+  "description": "JobTrail: find live entry-level tech jobs and track every application in one place.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
+  }
+}

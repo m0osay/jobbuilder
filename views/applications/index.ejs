@@ -1,0 +1,81 @@
+<%- include('../partials/header') %>
+
+<div class="page-head">
+  <h1>My tracker</h1>
+  <a class="btn" href="/applications/new">+ Add application</a>
+</div>
+
+<form class="card filter-bar" action="/applications" method="get">
+  <div class="field">
+    <label for="q">Search</label>
+    <input id="q" name="q" type="search" placeholder="Company or role" value="<%= filters.q %>">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">All statuses</option>
+      <% STATUSES.forEach(s => { %>
+        <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="updated" <%= filters.sort === 'updated' ? 'selected' : '' %>>Last updated</option>
+      <option value="company" <%= filters.sort === 'company' ? 'selected' : '' %>>Company (A–Z)</option>
+      <option value="deadline" <%= filters.sort === 'deadline' ? 'selected' : '' %>>Deadline</option>
+      <option value="priority" <%= filters.sort === 'priority' ? 'selected' : '' %>>Priority</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Apply</button>
+</form>
+
+<% if (applications.length === 0) { %>
+  <div class="card empty">
+    <p>No applications match.</p>
+    <p><a href="/jobs?searched=1">Find jobs</a> or <a href="/applications/new">add one by hand</a>.</p>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Company</th>
+          <th>Priority</th>
+          <th>Applied</th>
+          <th>Deadline</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% applications.forEach(a => { %>
+          <tr>
+            <td><a href="/applications/<%= a._id %>"><strong><%= a.role %></strong></a>
+              <div class="muted small"><%= a.source %></div></td>
+            <td><%= a.company %></td>
+            <td><span class="priority priority-<%= String(a.priority).toLowerCase() %>"><%= a.priority %></span></td>
+            <td><%= fmtDate(a.dateApplied) %></td>
+            <td><%= fmtDate(a.deadline) %></td>
+            <td>
+              <form class="inline-status" action="/applications/<%= a._id %>/status" method="post">
+                <input type="hidden" name="returnTo" value="list">
+                <select name="status" class="badge-select <%= statusClass(a.status) %>" aria-label="Status for <%= a.role %>" onchange="this.form.submit()">
+                  <% STATUSES.forEach(s => { %>
+                    <option value="<%= s %>" <%= a.status === s ? 'selected' : '' %>><%= s %></option>
+                  <% }) %>
+                </select>
+                <noscript><button class="btn btn-small" type="submit">Set</button></noscript>
+              </form>
+            </td>
+            <td><a class="link" href="/applications/<%= a._id %>/edit">Edit</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

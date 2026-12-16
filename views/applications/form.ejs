@@ -1,0 +1,76 @@
+<%- include('../partials/header') %>
+
+<h1><%= isEdit ? 'Edit application' : 'Add an application' %></h1>
+
+<% if (errors.length) { %>
+  <div class="alert">
+    <strong>Please fix the following:</strong>
+    <ul><% errors.forEach(e => { %><li><%= e %></li><% }) %></ul>
+  </div>
+<% } %>
+
+<form class="card app-form" action="<%= isEdit ? '/applications/' + application._id : '/applications' %>" method="post">
+  <div class="field-row">
+    <div class="field">
+      <label for="company">Company *</label>
+      <input id="company" name="company" type="text" required maxlength="120" value="<%= application.company || '' %>">
+    </div>
+    <div class="field">
+      <label for="role">Role *</label>
+      <input id="role" name="role" type="text" required maxlength="200" value="<%= application.role || '' %>">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="location">Location</label>
+      <input id="location" name="location" type="text" placeholder="e.g. Remote, Seattle, WA" value="<%= application.location || '' %>">
+    </div>
+    <div class="field">
+      <label for="url">Posting URL</label>
+      <input id="url" name="url" type="url" placeholder="https://" value="<%= application.url || '' %>">
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <% STATUSES.forEach(s => { %>
+          <option value="<%= s %>" <%= application.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field">
+      <label>Priority</label>
+      <div class="radio-row">
+        <% PRIORITIES.forEach(p => { %>
+          <label class="pill"><input type="radio" name="priority" value="<%= p %>" <%= application.priority === p ? 'checked' : '' %>> <%= p %></label>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="dateApplied">Date applied</label>
+      <input id="dateApplied" name="dateApplied" type="date" value="<%= inputDate(application.dateApplied) %>">
+    </div>
+    <div class="field">
+      <label for="deadline">Deadline / next step</label>
+      <input id="deadline" name="deadline" type="date" value="<%= inputDate(application.deadline) %>">
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="notes">Notes</label>
+    <textarea id="notes" name="notes" rows="5" maxlength="5000" placeholder="Referral, recruiter name, interview prep, follow-ups…"><%= application.notes || '' %></textarea>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn" type="submit"><%= isEdit ? 'Save changes' : 'Add to tracker' %></button>
+    <a class="btn btn-ghost" href="<%= isEdit ? '/applications/' + application._id : '/applications' %>">Cancel</a>
+  </div>
+</form>
+
+<%- include('../partials/footer') %>

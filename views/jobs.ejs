@@ -1,0 +1,126 @@
+<%- include('partials/header') %>
+
+<h1>Find jobs</h1>
+<p class="muted">Live listings pulled from public job APIs. Save any job to your tracker with one click.</p>
+
+<form class="card search-form" action="/jobs" method="get">
+  <input type="hidden" name="searched" value="1">
+
+  <fieldset class="source-picker">
+    <legend>Source</legend>
+    <label class="pill">
+      <input type="radio" name="source" value="remotive" <%= query.source === 'remotive' ? 'checked' : '' %>>
+      Remotive <small>(remote tech roles)</small>
+    </label>
+    <label class="pill">
+      <input type="radio" name="source" value="arbeitnow" <%= query.source === 'arbeitnow' ? 'checked' : '' %>>
+      Arbeitnow <small>(job board, on-site + remote)</small>
+    </label>
+  </fieldset>
+
+  <div class="field-row">
+    <div class="field">
+      <label for="keyword">Keyword</label>
+      <input id="keyword" name="keyword" type="text" placeholder="e.g. backend, react, data" value="<%= query.keyword %>">
+    </div>
+
+    <div class="field" data-source="remotive">
+      <label for="remotiveCategory">Category</label>
+      <select id="remotiveCategory" name="remotiveCategory">
+        <option value="">Any category</option>
+        <% options.REMOTIVE_CATEGORIES.forEach(c => { %>
+          <option value="<%= c.value %>" <%= query.remotiveCategory === c.value ? 'selected' : '' %>><%= c.label %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="field" data-source="arbeitnow">
+      <label>Filters</label>
+      <label class="pill"><input type="checkbox" name="remoteOnly" value="1" <%= query.remoteOnly ? 'checked' : '' %>> Remote only</label>
+    </div>
+  </div>
+
+  <button class="btn" type="submit">Search jobs</button>
+</form>
+
+<% if (error) { %>
+  <div class="alert"><%= error %></div>
+<% } %>
+
+<% if (results) { %>
+  <div class="results-head">
+    <h2><%= results.jobs.length %> job<%= results.jobs.length === 1 ? '' : 's' %> found</h2>
+    <span class="muted">
+      via <%= query.source === 'remotive' ? 'Remotive' : 'Arbeitnow' %>
+      <%= results.fromCache ? '· cached' : '· live' %>
+    </span>
+  </div>
+
+  <% if (results.jobs.length === 0) { %>
+    <p class="muted">No matches on this page. Try a broader keyword, another page, or the other source.</p>
+  <% } %>
+
+  <div class="job-grid">
+    <% results.jobs.forEach(job => { const isSaved = savedIds.has(job.source + ':' + job.externalId); %>
+      <article class="job-card">
+        <div class="job-card-top">
+          <span class="company"><%= job.company %></span>
+          <span class="date"><%= fmtDate(job.publishedAt) %></span>
+        </div>
+        <h3><a href="<%= job.url %>" target="_blank" rel="noopener"><%= job.title %></a></h3>
+        <p class="meta"><%= job.location %><% if (job.level) { %> · <%= job.level %><% } %></p>
+        <p class="snippet"><%= job.snippet %></p>
+        <% if (job.tags.length) { %>
+          <div class="tags"><% job.tags.forEach(t => { %><span class="tag"><%= t %></span><% }) %></div>
+        <% } %>
+        <div class="job-actions">
+          <% if (isSaved) { %>
+            <span class="badge status-saved">✓ In tracker</span>
+          <% } else { %>
+            <form action="/applications/save" method="post">
+              <input type="hidden" name="source" value="<%= job.source %>">
+              <input type="hidden" name="externalId" value="<%= job.externalId %>">
+              <input type="hidden" name="title" value="<%= job.title %>">
+              <input type="hidden" name="company" value="<%= job.company %>">
+              <input type="hidden" name="location" value="<%= job.location %>">
+              <input type="hidden" name="url" value="<%= job.url %>">
+              <button class="btn btn-small" type="submit">Save to tracker</button>
+            </form>
+          <% } %>
+          <a class="link" href="<%= job.url %>" target="_blank" rel="noopener">View posting ↗</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+
+  <% if (query.source === 'arbeitnow' && results.pageCount > 1) {
+       const base = new URLSearchParams({ searched: '1', source: 'arbeitnow', keyword: query.keyword });
+       if (query.remoteOnly) base.set('remoteOnly', '1'); %>
+    <nav class="pager">
+      <% if (query.page > 1) { base.set('page', query.page - 1); %>
+        <a class="btn btn-ghost btn-small" href="/jobs?<%= base %>">← Previous</a>
+      <% } %>
+      <span class="muted">Page <%= query.page %></span>
+      <% if (query.page < results.pageCount) { base.set('page', query.page + 1); %>
+        <a class="btn btn-ghost btn-small" href="/jobs?<%= base %>">Next →</a>
+      <% } %>
+    </nav>
+  <% } %>
+<% } %>
+
+<script>
+  // Show only the filters that apply to the selected source
+  const radios = document.querySelectorAll('input[name="source"]');
+  function syncSource() {
+    const chosen = document.querySelector('input[name="source"]:checked').value;
+    document.querySelectorAll('[data-source]').forEach(el => {
+      const active = el.dataset.source === chosen;
+      el.hidden = !active;
+      el.querySelectorAll('select, input').forEach(s => (s.disabled = !active));
+    });
+  }
+  radios.forEach(r => r.addEventListener('change', syncSource));
+  syncSource();
+</script>
+
+<%- include('partials/footer') %>
