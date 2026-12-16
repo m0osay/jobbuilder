@@ -10,4 +10,4 @@ APIs: Remotive Remote Jobs API ([https://remotive.com/api/remote-jobs](https://r
 
 Contact Email: [YOUR_EMAIL@terpmail.umd.edu](mailto:YOUR_EMAIL@terpmail.umd.edu)
 
-Deployed App Link: [https://YOUR-APP-NAME.onrender.com](https://YOUR-APP-NAME.onrender.com)
+Deployed App Link: [https://jobbuilder.onrender.com/](https://jobbuilder.onrender.com/)
